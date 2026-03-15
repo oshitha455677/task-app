@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Persistent Task App</title>
+
+<style>
+.completed{
+    text-decoration: line-through;
+}
+</style>
+<style>
+
+body{
+    font-family: Arial;
+    background-color: #f4f6f8;
+    text-align: center;
+}
+
+h1{
+    color: #333;
+}
+
+input{
+    padding:10px;
+    width:250px;
+    border-radius:5px;
+    border:1px solid #ccc;
+}
+
+button{
+    padding:10px 15px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+    background-color:#4CAF50;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background-color:#45a049;
+}
+
+ul{
+    list-style:none;
+    padding:0;
+}
+
+li{
+    background:white;
+    margin:8px auto;
+    width:300px;
+    padding:10px;
+    border-radius:5px;
+    box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>My Task List</h1>
+
+<input type="text" id="taskInput" placeholder="Enter a task">
+<button onclick="addTask()">Add Task</button>
+
+<button onclick="clearTasks()">Clear All</button>
+
+<p id="taskCount"></p>
+
+<ul id="taskList"></ul>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+displayTasks();
+
+function addTask(){
+
+    let taskText = document.getElementById("taskInput").value;
+
+    if(taskText === ""){
+        alert("Please enter a task");
+        return;
+    }
+
+    tasks.push({
+        text: taskText,
+        completed: false
+    });
+
+    saveTasks();
+    displayTasks();
+
+    document.getElementById("taskInput").value = "";
+
+}
+
+function displayTasks(){
+
+    let list = document.getElementById("taskList");
+
+    list.innerHTML = "";
+
+    for(let i = 0; i < tasks.length; i++){
+
+        let checked = tasks[i].completed ? "checked" : "";
+        let className = tasks[i].completed ? "completed" : "";
+
+        list.innerHTML +=
+        "<li class='"+className+"'>" +
+        "<input type='checkbox' "+checked+" onclick='toggleTask("+i+")'> " +
+        tasks[i].text +
+        " <button onclick='deleteTask("+i+")'>Delete</button>" +
+        "</li>";
+
+    }
+
+    document.getElementById("taskCount").innerText =
+    "Total tasks: " + tasks.length;
+
+}
+
+function toggleTask(index){
+
+    tasks[index].completed = !tasks[index].completed;
+
+    saveTasks();
+    displayTasks();
+
+}
+
+function deleteTask(index){
+
+    tasks.splice(index,1);
+
+    saveTasks();
+    displayTasks();
+
+}
+
+function saveTasks(){
+
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+
+}
+
+function clearTasks(){
+
+    tasks = [];
+
+    saveTasks();
+    displayTasks();
+
+}
+
+</script>
+
+</body>
+</html>
